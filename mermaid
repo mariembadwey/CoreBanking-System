@@ -1,0 +1,57 @@
+``` mermaid
+stateDiagram-v2
+  direction LR
+
+  [*] --> Drafting : createContract()
+
+  Drafting --> Negotiation : submitForNegotiation()
+  Negotiation --> Drafting : reviseDraft()
+  Negotiation --> PendingExecutiveApproval : negotiationCompleted()
+
+  PendingExecutiveApproval --> PendingExecutiveApproval : approvalPending()
+  PendingExecutiveApproval --> Negotiation : approvalRejected()
+  PendingExecutiveApproval --> Signing : executiveApprovalCompleted()
+
+  Signing --> Active : contractSignedAndActivated()
+
+  Active --> Active : updateMilestoneOrReviewDate()
+  Active --> Active : milestoneReminderSent()
+  Active --> Active : mandatoryReviewReminderSent()
+
+  Active --> UnderReview : mandatoryReviewDue()
+  UnderReview --> Active : reviewCompleted()
+
+  Active --> RenewalWindow : renewalWindowReached()
+  UnderReview --> RenewalWindow : renewalWindowReached()
+
+  RenewalWindow --> Active : contractRenewed()
+  RenewalWindow --> Expired : contractNotRenewedAndExpirationReached()
+
+  Active --> Expired : expirationDateReached()
+  UnderReview --> Expired : expirationDateReached()
+
+  Expired --> [*]
+
+  note right of PendingExecutiveApproval
+    Signing is not allowed until
+    UC-13 executive approval
+    is successfully completed.
+  end note
+
+  note right of Active
+    The system monitors:
+    - Milestone deadlines
+    - Mandatory review dates
+    - Renewal window
+    - Final expiration date
+
+    Alerts and reminders do not
+    change the lifecycle state.
+  end note
+
+  note right of RenewalWindow
+    Renewal or expiration warnings
+    are sent according to configured
+    notification lead times.
+  end note
+```
